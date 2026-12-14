@@ -4,7 +4,8 @@ define class TankTwin as
   let int targetRevision = 0;
   let int level = 0;
   let int sequence = 0;
-  let mut Array<int> history = new Array<int>();
+  let mut Array<int> history = [0,0,0];
+  let int count = 0;
 
   pub fnc command(int revision, int requested): bool {
     if revision <= self.targetRevision || requested < 0 || requested > 100; do
@@ -19,7 +20,14 @@ define class TankTwin as
     if serial <= self.sequence || observed < 0 || observed > 100; do
       return false;
     fi
-    self.history.add(observed);
+    if self.count < 3; do
+      self.history.set(self.count+0,observed+0);
+      self.count = self.count+1;
+    else
+      self.history.set(0,self.history.get(1)+0);
+      self.history.set(1,self.history.get(2)+0);
+      self.history.set(2,observed+0);
+    fi
     self.sequence = serial;
     self.level = observed;
     return true;
@@ -31,11 +39,12 @@ define class TankTwin as
   }
 
   pub fnc recorded(int index): int {
+    if index < 0 || index >= self.count; do return -1; fi
     return self.history.get(index);
   }
 
   pub fnc samples(): int {
-    return self.history.size;
+    return self.count;
   }
 end
 
@@ -49,6 +58,8 @@ fnc exercise(): void {
   check(!tank.command(1, 60) && tank.discrepancy() == -15, "stale commands cannot overwrite target");
   check(!tank.sample(4, -1) && tank.sample(4, 40) && tank.discrepancy() == 0, "recover valid sample at same sequence");
   check(tank.samples() == 3 && tank.recorded(0) == 25 && tank.recorded(1) == 55 && tank.recorded(2) == 40, "retain accepted telemetry history");
+  check(tank.sample(5,41) && tank.samples() == 3 && tank.recorded(0) == 55 && tank.recorded(2) == 41, "bounded history evicts oldest");
+  check(tank.recorded(-1) == -1 && tank.recorded(3) == -1 && !tank.sample(5,99) && tank.recorded(2) == 41, "invalid index and duplicate atomic");
 }
 
 fnc check(bool condition, String scenario): void {
