@@ -98,7 +98,7 @@ pub fn run_guest() -> GuestArm {
     // 2. Execute the manifest entrypoint; stdout must match exactly.
     let entrypoint = launch(&[]);
     assert!(
-        entrypoint.ok() && entrypoint.stdout.trim() == "PASS hello",
+        entrypoint.ok() && entrypoint.stdout.trim() == "PASS digital-twin",
         "guest entrypoint diverged\nexit: {:?}\nstdout: {}\nstderr: {}",
         entrypoint.status,
         entrypoint.stdout,

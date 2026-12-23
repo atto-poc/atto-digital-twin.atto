@@ -22,16 +22,17 @@ complete in CI.
 1. **Manifest validation** (`harness/src/manifest.rs`) — parses
    `.atto.pkg.toml` with a minimal TOML subset parser and asserts the
    invariants every POC guest must hold: `schema_version = "1"`, the project
-   name, `source.roots` containing `tests`, an `entrypoints.main` that exists
+   name, `source.roots` containing `src`, an `entrypoints.main` that exists
    on disk, and `build.library_profile`.
 
 2. **Node models** (`harness/src/models.rs`) — executes bounded-model and
-   reference scripts under `formal/` and `reference/` with `node`. This
-   repository pins none yet, so the arm skips until model files are added.
+   reference scripts under `formal/` and `reference/` with `node`:
+   `formal/history-reference.mjs` and `formal/telemetry-reference.mjs`,
+   each asserting exit 0.
 
-3. **Symbolic proof** (`harness/src/proofs.rs`) — runs a pinned `.smt2`
-   proof through `z3` and compares the per-query results against the pinned
-   expectation. Skipped until a proof is added.
+3. **Symbolic proof** (`harness/src/proofs.rs`) — runs `formal/history.smt2`
+   through `z3` and compares the per-query results against the pinned
+   expectation (`unsat` x4, then `sat`).
 
 4. **Pinned Java guest** (`harness/src/guest.rs`) — drives the real Atto
    guest through `dev.oreslang.launcher.OresMain` from the backend commit
@@ -43,14 +44,15 @@ complete in CI.
    - optionally `ATTO_JAVA` — the `java` binary to use (default: `java`)
 
    When enabled, the arm runs `OresMain --check` on the repository, executes
-   the manifest entrypoint expecting exactly `PASS hello`, and executes every
-   scenario under `tests/scenarios/` against its pinned stdout line.
+   the manifest entrypoint (`src/main.atto`) expecting exactly
+   `PASS digital-twin`, and executes every scenario under `tests/scenarios/`
+   against its pinned stdout line.
 
 ## Atto scenarios
 
 `tests/scenarios/hello.atto` is a standalone Atto guest that prints
-`PASS hello`; it is the manifest entrypoint and is executed directly by the
-guest arm via `OresMain tests/scenarios/hello.atto`.
+`PASS hello`; it is executed directly by the guest arm via
+`OresMain tests/scenarios/hello.atto`.
 
 ## Relationship to CI
 

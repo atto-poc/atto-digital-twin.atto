@@ -130,9 +130,9 @@ pub fn validate(doc: &TomlDoc) -> Vec<String> {
     }
 
     match in_section("source", "roots").and_then(TomlValue::as_array) {
-        Some(roots) if roots.iter().any(|r| r == "tests") => {}
+        Some(roots) if roots.iter().any(|r| r == "src") => {}
         other => problems.push(format!(
-            "source.roots must include \"tests\", found {:?}",
+            "source.roots must include \"src\", found {:?}",
             other.map(<[String]>::to_vec)
         )),
     }
