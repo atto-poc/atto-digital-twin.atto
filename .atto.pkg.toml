@@ -6,11 +6,11 @@ version = "0.1.0"
 root = "."
 
 [source]
-roots = ["src"]
+roots = ["tests"]
 import_paths = []
 
 [entrypoints]
-main = "src/main.atto"
+main = "tests/scenarios/hello.atto"
 
 [build]
 library_profile = "std"
